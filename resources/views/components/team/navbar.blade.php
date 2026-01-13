@@ -16,6 +16,12 @@
                 href="{{ route('team.member.index') }}">
                 Members
             </a>
+            @can('update', currentTeam())
+                <a class="{{ request()->routeIs('team.permissions.index') ? 'dark:text-white' : '' }}" {{ wireNavigate() }}
+                    href="{{ route('team.permissions.index') }}">
+                    Permissions
+                </a>
+            @endcan
             @if (isInstanceAdmin())
                 <a class="{{ request()->routeIs('team.admin-view') ? 'dark:text-white' : '' }}" {{ wireNavigate() }}
                     href="{{ route('team.admin-view') }}">

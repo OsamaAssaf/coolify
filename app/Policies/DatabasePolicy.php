@@ -20,8 +20,11 @@ class DatabasePolicy
      */
     public function view(User $user, $database): bool
     {
-        // return $user->teams->contains('id', $database->team()->first()->id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'databases.view',
+            $database
+        );
     }
 
     /**
@@ -29,8 +32,20 @@ class DatabasePolicy
      */
     public function create(User $user): bool
     {
-        // return $user->isAdmin();
-        return true;
+        $team = $user->currentTeam();
+        if (!$team) {
+            return false;
+        }
+
+        // Create a temporary database model to check permissions
+        $tempDatabase = new \App\Models\StandalonePostgresql(['team_id' => $team->id]);
+        $tempDatabase->id = 0;
+        
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'databases.create',
+            $tempDatabase
+        );
     }
 
     /**
@@ -38,12 +53,15 @@ class DatabasePolicy
      */
     public function update(User $user, $database)
     {
-        // if ($user->isAdmin() && $user->teams->contains('id', $database->team()->first()->id)) {
-        //    return Response::allow();
-        // }
+        $hasPermission = app(\App\Services\PermissionService::class)->check(
+            $user,
+            'databases.update',
+            $database
+        );
 
-        // return Response::deny('As a member, you cannot update this database.<br/><br/>You need at least admin or owner permissions.');
-        return true;
+        return $hasPermission
+            ? Response::allow()
+            : Response::deny('You do not have permission to update this database.');
     }
 
     /**
@@ -78,8 +96,15 @@ class DatabasePolicy
      */
     public function manage(User $user, $database): bool
     {
-        // return $user->isAdmin() && $user->teams->contains('id', $database->team()->first()->id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'databases.deploy',
+            $database
+        ) || app(\App\Services\PermissionService::class)->check(
+            $user,
+            'databases.stop',
+            $database
+        );
     }
 
     /**
@@ -87,8 +112,11 @@ class DatabasePolicy
      */
     public function manageBackups(User $user, $database): bool
     {
-        // return $user->isAdmin() && $user->teams->contains('id', $database->team()->first()->id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'databases.manage_backups',
+            $database
+        );
     }
 
     /**
@@ -96,7 +124,10 @@ class DatabasePolicy
      */
     public function manageEnvironment(User $user, $database): bool
     {
-        // return $user->isAdmin() && $user->teams->contains('id', $database->team()->first()->id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'databases.configure',
+            $database
+        );
     }
 }

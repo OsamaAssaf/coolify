@@ -20,8 +20,11 @@ class ProjectPolicy
      */
     public function view(User $user, Project $project): bool
     {
-        // return $user->teams->contains('id', $project->team_id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'projects.view',
+            $project
+        );
     }
 
     /**
@@ -29,8 +32,19 @@ class ProjectPolicy
      */
     public function create(User $user): bool
     {
-        // return $user->isAdmin();
-        return true;
+        $team = $user->currentTeam();
+        if (!$team) {
+            return false;
+        }
+
+        $tempProject = new Project(['team_id' => $team->id]);
+        $tempProject->id = 0;
+        
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'projects.create',
+            $tempProject
+        );
     }
 
     /**
@@ -47,8 +61,11 @@ class ProjectPolicy
      */
     public function delete(User $user, Project $project): bool
     {
-        // return $user->isAdmin() && $user->teams->contains('id', $project->team_id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'projects.delete',
+            $project
+        );
     }
 
     /**

@@ -100,6 +100,11 @@
                 ]) }}" {{ wireNavigate() }}>
                             Security
                         </a>
+                        <a class="{{ request()->routeIs('server.permissions') ? 'dark:text-white' : '' }}" href="{{ route('server.permissions', [
+                    'server_uuid' => data_get($server, 'uuid'),
+                ]) }}" {{ wireNavigate() }}>
+                            Permissions
+                        </a>
             @endcan
         </nav>
         <div class="order-first sm:order-last">

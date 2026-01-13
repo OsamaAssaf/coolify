@@ -9,11 +9,32 @@
         {{ $member->email }}
     </td>
     <td class="px-5 py-4 text-sm whitespace-nowrap">
-        {{ data_get($member, 'pivot.role') }}
+        <div>{{ data_get($member, 'pivot.role') }}</div>
+        @if ($selectedTemplateId)
+            @php
+                $template = $availableTemplates->firstWhere('id', $selectedTemplateId);
+            @endphp
+            @if ($template)
+                <div class="text-xs text-gray-500">Template: {{ $template->name }}</div>
+            @endif
+        @endif
     </td>
-    <td class="flex gap-2 px-5 py-4 text-sm whitespace-nowrap">
+    <td class="flex flex-col gap-2 px-5 py-4 text-sm whitespace-nowrap">
         @can('manageMembers', currentTeam())
             @if ($member->id !== Auth::id())
+                <!-- Permission Template Assignment -->
+                <div class="flex items-center gap-2 mb-2">
+                    <label class="text-xs">Permission Template:</label>
+                    <select wire:model="selectedTemplateId" wire:change="assignTemplate" class="text-xs px-2 py-1 rounded border">
+                        <option value="">None (Use Role Defaults)</option>
+                        @foreach ($availableTemplates as $template)
+                            <option value="{{ $template->id }}">{{ $template->name }}</option>
+                        @endforeach
+                    </select>
+                    @if ($selectedTemplateId)
+                        <x-forms.button wire:click="removeTemplate" small isError>Remove</x-forms.button>
+                    @endif
+                </div>
                 @if (Auth::user()->isOwner())
                     @if (data_get($member, 'pivot.role') === 'owner')
                         <x-forms.button wire:click="makeAdmin">To Admin</x-forms.button>

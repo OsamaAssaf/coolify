@@ -25,11 +25,11 @@ class ApplicationPolicy
      */
     public function view(User $user, Application $application): bool
     {
-        // Authorization temporarily disabled
-        /*
-        return true;
-        */
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'applications.view',
+            $application
+        );
     }
 
     /**
@@ -37,15 +37,21 @@ class ApplicationPolicy
      */
     public function create(User $user): bool
     {
-        // Authorization temporarily disabled
-        /*
-        if ($user->isAdmin()) {
-            return true;
+        // For create, we check against the current team
+        $team = $user->currentTeam();
+        if (!$team) {
+            return false;
         }
 
-        return false;
-        */
-        return true;
+        // Create a temporary application model to check permissions
+        $tempApplication = new Application(['team_id' => $team->id]);
+        $tempApplication->id = 0; // Dummy ID for permission check
+        
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'applications.create',
+            $tempApplication
+        );
     }
 
     /**
@@ -53,15 +59,15 @@ class ApplicationPolicy
      */
     public function update(User $user, Application $application): Response
     {
-        // Authorization temporarily disabled
-        /*
-        if ($user->isAdmin()) {
-            return Response::allow();
-        }
+        $hasPermission = app(\App\Services\PermissionService::class)->check(
+            $user,
+            'applications.update',
+            $application
+        );
 
-        return Response::deny('As a member, you cannot update this application.<br/><br/>You need at least admin or owner permissions.');
-        */
-        return Response::allow();
+        return $hasPermission
+            ? Response::allow()
+            : Response::deny('You do not have permission to update this application.');
     }
 
     /**
@@ -69,15 +75,11 @@ class ApplicationPolicy
      */
     public function delete(User $user, Application $application): bool
     {
-        // Authorization temporarily disabled
-        /*
-        if ($user->isAdmin()) {
-            return true;
-        }
-
-        return false;
-        */
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'applications.delete',
+            $application
+        );
     }
 
     /**
@@ -109,11 +111,11 @@ class ApplicationPolicy
      */
     public function deploy(User $user, Application $application): bool
     {
-        // Authorization temporarily disabled
-        /*
-        return $user->teams->contains('id', $application->team()->first()->id);
-        */
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'applications.deploy',
+            $application
+        );
     }
 
     /**

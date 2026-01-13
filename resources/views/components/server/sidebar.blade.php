@@ -46,6 +46,10 @@
             href="{{ route('server.swarm', ['server_uuid' => $server->uuid]) }}">Swarm (experimental)
         </a>
     @endif
+    @can('update', $server)
+        <a class="menu-item {{ $activeMenu === 'permissions' ? 'menu-item-active' : '' }}" {{ wireNavigate() }}
+            href="{{ route('server.permissions', ['server_uuid' => $server->uuid]) }}">Permissions</a>
+    @endcan
     @if (!$server->isLocalhost())
         <a class="menu-item {{ $activeMenu === 'danger' ? 'menu-item-active' : '' }}" {{ wireNavigate() }}
             href="{{ route('server.delete', ['server_uuid' => $server->uuid]) }}">Danger</a>

@@ -34,6 +34,10 @@
                 href="{{ route('project.database.metrics', ['project_uuid' => $project->uuid, 'environment_uuid' => $environment->uuid, 'database_uuid' => $database->uuid]) }}">Metrics</a>
             <a class='menu-item' {{ wireNavigate() }} wire:current.exact="menu-item-active"
                 href="{{ route('project.database.tags', ['project_uuid' => $project->uuid, 'environment_uuid' => $environment->uuid, 'database_uuid' => $database->uuid]) }}">Tags</a>
+            @can('update', $database)
+                <a class="menu-item" {{ wireNavigate() }} wire:current.exact="menu-item-active"
+                    href="{{ route('project.database.permissions', ['project_uuid' => $project->uuid, 'environment_uuid' => $environment->uuid, 'database_uuid' => $database->uuid]) }}">Permissions</a>
+            @endcan
             <a class='menu-item' {{ wireNavigate() }} wire:current.exact="menu-item-active"
                 href="{{ route('project.database.danger', ['project_uuid' => $project->uuid, 'environment_uuid' => $environment->uuid, 'database_uuid' => $database->uuid]) }}">Danger
                 Zone</a>
@@ -75,6 +79,8 @@
                 <livewire:project.shared.metrics :resource="$database" />
             @elseif ($currentRoute === 'project.database.tags')
                 <livewire:project.shared.tags :resource="$database" />
+            @elseif ($currentRoute === 'project.database.permissions')
+                <livewire:project.resource-permission-manager />
             @elseif ($currentRoute === 'project.database.danger')
                 <livewire:project.shared.danger :resource="$database" />
             @endif

@@ -20,7 +20,11 @@ class ServerPolicy
      */
     public function view(User $user, Server $server): bool
     {
-        return $user->teams->contains('id', $server->team_id);
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'servers.view',
+            $server
+        );
     }
 
     /**
@@ -28,8 +32,19 @@ class ServerPolicy
      */
     public function create(User $user): bool
     {
-        // return $user->isAdmin();
-        return true;
+        $team = $user->currentTeam();
+        if (!$team) {
+            return false;
+        }
+
+        $tempServer = new Server(['team_id' => $team->id]);
+        $tempServer->id = 0;
+        
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'servers.create',
+            $tempServer
+        );
     }
 
     /**
@@ -37,8 +52,11 @@ class ServerPolicy
      */
     public function update(User $user, Server $server): bool
     {
-        // return $user->isAdmin() && $user->teams->contains('id', $server->team_id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'servers.update',
+            $server
+        );
     }
 
     /**
@@ -71,8 +89,11 @@ class ServerPolicy
      */
     public function manageProxy(User $user, Server $server): bool
     {
-        // return $user->isAdmin() && $user->teams->contains('id', $server->team_id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'servers.configure',
+            $server
+        );
     }
 
     /**
@@ -80,8 +101,11 @@ class ServerPolicy
      */
     public function manageSentinel(User $user, Server $server): bool
     {
-        // return $user->isAdmin() && $user->teams->contains('id', $server->team_id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'servers.configure',
+            $server
+        );
     }
 
     /**
@@ -98,7 +122,10 @@ class ServerPolicy
      */
     public function viewSecurity(User $user, Server $server): bool
     {
-        // return $user->isAdmin() && $user->teams->contains('id', $server->team_id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'servers.view',
+            $server
+        );
     }
 }
