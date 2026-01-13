@@ -20,7 +20,11 @@ class ServicePolicy
      */
     public function view(User $user, Service $service): bool
     {
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'services.view',
+            $service
+        );
     }
 
     /**
@@ -37,13 +41,11 @@ class ServicePolicy
      */
     public function update(User $user, Service $service): bool
     {
-        $team = $service->team();
-        if (! $team) {
-            return false;
-        }
-
-        // return $user->isAdmin() && $user->teams->contains('id', $team->id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'services.update',
+            $service
+        );
     }
 
     /**
@@ -51,12 +53,11 @@ class ServicePolicy
      */
     public function delete(User $user, Service $service): bool
     {
-        // if ($user->isAdmin()) {
-        //    return true;
-        // }
-
-        // return false;
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'services.delete',
+            $service
+        );
     }
 
     /**
@@ -97,13 +98,11 @@ class ServicePolicy
      */
     public function manageEnvironment(User $user, Service $service): bool
     {
-        $team = $service->team();
-        if (! $team) {
-            return false;
-        }
-
-        // return $user->isAdmin() && $user->teams->contains('id', $team->id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'services.configure',
+            $service
+        );
     }
 
     /**
@@ -111,18 +110,19 @@ class ServicePolicy
      */
     public function deploy(User $user, Service $service): bool
     {
-        $team = $service->team();
-        if (! $team) {
-            return false;
-        }
-
-        // return $user->teams->contains('id', $team->id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'services.deploy',
+            $service
+        );
     }
 
     public function accessTerminal(User $user, Service $service): bool
     {
-        // return $user->isAdmin() || $user->teams->contains('id', $service->team()->id);
-        return true;
+        return app(\App\Services\PermissionService::class)->check(
+            $user,
+            'services.terminal_access',
+            $service
+        );
     }
 }

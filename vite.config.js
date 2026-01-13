@@ -13,9 +13,11 @@ export default defineConfig(({ mode }) => {
                     "**/storage/**",
                 ],
             },
-            host: "0.0.0.0",
+            host: env.VITE_HOST || 'localhost',
+            port: parseInt(env.VITE_PORT || '5173'),
             hmr: {
-                host: env.VITE_HOST || '0.0.0.0'
+                host: env.VITE_HOST || 'localhost',
+                port: parseInt(env.VITE_PORT || '5173'),
             },
         },
         plugins: [

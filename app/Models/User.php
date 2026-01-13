@@ -217,7 +217,7 @@ class User extends Authenticatable implements SendsEmail
 
     public function teams()
     {
-        return $this->belongsToMany(Team::class)->withPivot('role');
+        return $this->belongsToMany(Team::class)->withPivot('role', 'permission_template_id');
     }
 
     public function changelogReads()
@@ -352,6 +352,28 @@ class User extends Authenticatable implements SendsEmail
         $role = $team->pivot->role ?? null;
 
         return $role === 'admin' || $role === 'owner';
+    }
+
+    /**
+     * Check if user has permission on a resource.
+     */
+    public function hasPermissionOnResource(string $permissionName, $resource): bool
+    {
+        return app(\App\Services\PermissionService::class)->check($this, $permissionName, $resource);
+    }
+
+    /**
+     * Get permission template for a specific team.
+     */
+    public function getPermissionTemplateForTeam(int $teamId): ?\App\Models\PermissionTemplate
+    {
+        $team = $this->teams()->where('teams.id', $teamId)->first();
+        
+        if (!$team || !$team->pivot->permission_template_id) {
+            return null;
+        }
+
+        return \App\Models\PermissionTemplate::find($team->pivot->permission_template_id);
     }
 
     /**

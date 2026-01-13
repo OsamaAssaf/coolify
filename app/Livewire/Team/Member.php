@@ -3,6 +3,7 @@
 namespace App\Livewire\Team;
 
 use App\Enums\Role;
+use App\Models\PermissionTemplate;
 use App\Models\User;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Cache;
@@ -77,6 +78,63 @@ class Member extends Component
                 return $this->member->teams()->first();
             });
             $this->dispatch('reloadWindow');
+        } catch (\Exception $e) {
+            $this->dispatch('error', $e->getMessage());
+        }
+    }
+
+    public $selectedTemplateId = null;
+    public $availableTemplates = [];
+
+    public function mount()
+    {
+        $this->loadTemplates();
+        $this->loadCurrentTemplate();
+    }
+
+    public function loadTemplates()
+    {
+        $this->availableTemplates = currentTeam()->permissionTemplates()->get();
+    }
+
+    public function loadCurrentTemplate()
+    {
+        $team = $this->member->teams()->where('teams.id', currentTeam()->id)->first();
+        $this->selectedTemplateId = $team?->pivot?->permission_template_id;
+    }
+
+    public function assignTemplate()
+    {
+        try {
+            $this->authorize('manageMembers', currentTeam());
+
+            $this->member->teams()->updateExistingPivot(
+                currentTeam()->id,
+                ['permission_template_id' => $this->selectedTemplateId]
+            );
+
+            Cache::forget("team:{$this->member->id}");
+            $this->dispatch('reloadWindow');
+            $this->dispatch('success', 'Permission template assigned.');
+        } catch (\Exception $e) {
+            $this->dispatch('error', $e->getMessage());
+        }
+    }
+
+    public function removeTemplate()
+    {
+        try {
+            $this->authorize('manageMembers', currentTeam());
+
+            $this->member->teams()->updateExistingPivot(
+                currentTeam()->id,
+                ['permission_template_id' => null]
+            );
+
+            $this->selectedTemplateId = null;
+            Cache::forget("team:{$this->member->id}");
+            $this->dispatch('reloadWindow');
+            $this->dispatch('success', 'Permission template removed.');
         } catch (\Exception $e) {
             $this->dispatch('error', $e->getMessage());
         }
